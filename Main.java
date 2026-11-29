@@ -1,121 +1,61 @@
-package SAM;
-
-import java.util.*;
-import SAM.*;
-import SAM.StudentDAO;
+package BankingSystem;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        BankAccountDAO dao = new BankAccountDAO();
+
         try {
-            StudentDAO dao = new StudentDAO();
+            System.out.println("1. Savings Account");
+            System.out.println("2. Current Account");
+            System.out.print("Choose account type: ");
+            int choice = sc.nextInt();
 
-            ArrayList<Student> students = dao.getStudents();
-            ArrayList<StudentMarks> records = dao.getMarks();
-
-            HashSet<String> departments = new HashSet<>();
-            HashMap<Integer, String> studentMap = new HashMap<>();
-            TreeSet<Integer> uniqueMarks = new TreeSet<>();
-
-            for (Student s : students) {
-                departments.add(s.getDepartment());
-                studentMap.put(s.getId(), s.getName());
-            }
-
-            for (StudentMarks m : records)
-                uniqueMarks.add(m.getMarks());
-
-            System.out.println("All Students:");
-            students.forEach(System.out::println);
-
-            Scanner sc = new Scanner(System.in);
-
-            System.out.print("\nEnter student ID to search: ");
+            System.out.print("Enter Account ID: ");
             int id = sc.nextInt();
-            System.out.println(studentMap.getOrDefault(id, "Student Not Found"));
 
-            System.out.println("\nDepartments: " + departments);
-            System.out.println("Unique Marks: " + uniqueMarks);
+            sc.nextLine();
+            System.out.print("Enter Customer Name: ");
+            String name = sc.nextLine();
 
-            double total = 0;
-            System.out.println("\nStudents Scoring Above 80:");
+            System.out.print("Enter Initial Balance: ");
+            double balance = sc.nextDouble();
 
-            for (StudentMarks m : records) {
-                total += m.getMarks();
-                if (m.getMarks() > 80)
-                    System.out.println(studentMap.get(m.getStudentId()) + " " + m);
+            BankAccount account;
+
+            if (choice == 1) {
+                account = new SavingsAccount(id, name, balance);
+                dao.insert(account, "Savings");
+            } else {
+                account = new CurrentAccount(id, name, balance);
+                dao.insert(account, "Current");
             }
 
-            System.out.println("Average Marks: " +
-                    (records.isEmpty() ? 0 : total / records.size()));
-            System.out.print("\nEnter new student ID, name and department: ");
-            int newId = sc.nextInt();
-            sc.nextLine();
-            String name = sc.nextLine();
-            String dept = sc.nextLine();
+            System.out.println("Interest: " + account.calculateInterest());
 
-            Student s = new Student(newId, name, dept, 20);
-            dao.insertStudent(s);
+            System.out.print("\nEnter Account ID to search: ");
+            dao.search(sc.nextInt());
 
-            students.add(s);
-            departments.add(dept);
-            studentMap.put(newId, name);
-            System.out.println("Student Inserted!");
-            System.out.print("\nEnter mark ID and new marks: ");
-            int mid = sc.nextInt();
-            int newMarks = sc.nextInt();
-
-            dao.updateMarks(mid, newMarks);
-
-            for (StudentMarks m : records)
-                if (m.getMarkId() == mid)
-                    m.setMarks(newMarks);
-
-            uniqueMarks.clear();
-            for (StudentMarks m : records)
-                uniqueMarks.add(m.getMarks());
-
-            System.out.println("Marks Updated!");
-            System.out.print("\nEnter student ID to delete: ");
+            System.out.print("\nEnter Account ID for deposit: ");
             int did = sc.nextInt();
 
-            dao.deleteStudent(did);
+            System.out.print("Enter deposit amount: ");
+            dao.deposit(did, sc.nextDouble());
 
-            students.removeIf(st -> st.getId() == did);
-            studentMap.remove(did);
-            records.removeIf(m -> m.getStudentId() == did);
+            System.out.print("\nEnter Account ID for withdrawal: ");
+            int wid = sc.nextInt();
 
-            departments.clear();
-            for (Student st : students)
-                departments.add(st.getDepartment());
+            System.out.print("Enter withdrawal amount: ");
+            dao.withdraw(wid, sc.nextDouble());
 
-            uniqueMarks.clear();
-            for (StudentMarks m : records)
-                uniqueMarks.add(m.getMarks());
-
-            System.out.println("Student Deleted!");
-            System.out.println("\n===== FINAL ACADEMIC REPORT =====");
-
-            System.out.println("\nStudents:");
-            students.forEach(System.out::println);
-
-            System.out.println("\nStudent Map: " + studentMap);
-            System.out.println("Departments: " + departments);
-            System.out.println("Unique Marks: " + uniqueMarks);
-
-            System.out.println("\nMarks Records:");
-            records.forEach(System.out::println);
-
-            total = 0;
-            for (StudentMarks m : records)
-                total += m.getMarks();
-
-            System.out.println("Average Marks: " +
-                    (records.isEmpty() ? 0 : total / records.size()));
-
-            sc.close();
+            System.out.println("\nFinal Account Details:");
+            dao.search(id);
 
         } catch (Exception e) {
             System.out.println(e);
         }
+
+        sc.close();
     }
 }
