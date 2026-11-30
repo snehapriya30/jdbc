@@ -38,19 +38,13 @@ public class EmployeeManagement {
             ResultSet rs = st.executeQuery(query);
             System.out.println("\n--- Employee Details ---");
             while (rs.next()) {
-                System.out.println("Employee ID: " +
-                        rs.getInt("employee_id"));
-                System.out.println("Employee Name: " +
-                        rs.getString("employee_name"));
-                System.out.println("Designation: " +
-                        rs.getString("designation"));
-                System.out.println("Department: " +
-                        rs.getString("department"));
-                System.out.println("Salary: " +
-                        rs.getDouble("salary"));
+                System.out.println("Employee ID: " +rs.getInt("employee_id"));
+                System.out.println("Employee Name: " +rs.getString("employee_name"));
+                System.out.println("Designation: " +rs.getString("designation"));
+                System.out.println("Department: " +rs.getString("department"));
+                System.out.println("Salary: " +rs.getDouble("salary"));
                 System.out.println();
             }
-
         } catch (SQLException e) {
             System.out.println(e);
         }
